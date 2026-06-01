@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Club | 遊戲與房間預約</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17181c;
+      --muted: #616675;
+      --line: #dde0e7;
+      --paper: #f7f5ef;
+      --panel: #ffffff;
+      --red: #e44f45;
+      --green: #0f8d72;
+      --blue: #2563a9;
+      --gold: #d9a11e;
+      --shadow: 0 18px 50px rgba(23, 24, 28, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .shell {
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .82), rgba(247, 245, 239, .28) 54%, rgba(247, 245, 239, .75)),
+        url("https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=2200&q=82") center / cover fixed;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(23, 24, 28, .12);
+      background: rgba(247, 245, 239, .88);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 68px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .mark {
+      width: 42px;
+      aspect-ratio: 1;
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      background: var(--red);
+      color: #fff;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: .94rem;
+    }
+
+    .login-link {
+      min-height: 38px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid var(--ink);
+      background: var(--green);
+      color: #fff !important;
+      box-shadow: 3px 3px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero {
+      width: min(1180px, calc(100% - 32px));
+      min-height: calc(100vh - 68px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      align-items: center;
+      gap: 34px;
+      padding: 58px 0 44px;
+    }
+
+    .hero-copy {
+      max-width: 700px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 9px 13px;
+      background: rgba(23, 24, 28, .86);
+      border: 1px solid rgba(255, 255, 255, .42);
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 850;
+      box-shadow: 0 10px 24px rgba(23, 24, 28, .18);
+      backdrop-filter: blur(10px);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(15, 141, 114, .24);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(3rem, 7.6vw, 7.4rem);
+      line-height: .9;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 600px;
+      margin: 22px 0 0;
+      color: #333846;
+      font-size: clamp(1.03rem, 1.8vw, 1.25rem);
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border: 2px solid var(--ink);
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn.primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .hero-panel {
+      border: 2px solid var(--ink);
+      background: rgba(255, 255, 255, .92);
+      box-shadow: var(--shadow), 8px 8px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .panel-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      min-height: 88px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .stat {
+      padding: 17px;
+      border-right: 2px solid var(--ink);
+    }
+
+    .stat:last-child {
+      border-right: 0;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .feature-game {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 330px;
+    }
+
+    .feature-game img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .feature-info {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: #fff;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      padding: 6px 9px;
+      font-size: .78rem;
+      font-weight: 850;
+      background: #f8f8fb;
+    }
+
+    .feature-info h2 {
+      margin: 14px 0 10px;
+      font-size: 1.65rem;
+      line-height: 1.1;
+    }
+
+    .feature-info p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    main {
+      background: var(--paper);
+    }
+
+    section {
+      border-top: 1px solid rgba(23, 24, 28, .12);
+    }
+
+    .section-inner {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 62px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: .98;
+    }
+
+    .section-head p {
+      max-width: 430px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-weight: 650;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      min-height: 40px;
+      padding: 0 13px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .shop-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .game-card,
+    .room-card,
+    .summary,
+    .booking {
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .game-card {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .game-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .game-body {
+      padding: 15px;
+    }
+
+    .game-body h3,
+    .room-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.25;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .price {
+      font-size: 1.18rem;
+      font-weight: 950;
+    }
+
+    .icon-btn {
+      width: 42px;
+      aspect-ratio: 1;
+      border: 2px solid var(--ink);
+      background: var(--gold);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-weight: 950;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .summary {
+      position: sticky;
+      top: 90px;
+      padding: 18px;
+    }
+
+    .summary h3,
+    .booking h3 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+
+    .cart-items {
+      display: grid;
+      gap: 10px;
+      min-height: 108px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 750;
+      font-size: .92rem;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0;
+      font-size: 1.2rem;
+      font-weight: 950;
+    }
+
+    .wide-btn {
+      width: 100%;
+    }
+
+    .rooms-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .room-card {
+      overflow: hidden;
+    }
+
+    .room-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .room-body {
+      padding: 16px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .slot {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .slot.selected {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .booking {
+      padding: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    label {
+      color: #3c414e;
+      font-size: .86rem;
+      font-weight: 850;
+    }
+
+    input,
+    select {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 0 11px;
+      outline: 0;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 169, .14);
+    }
+
+    .booking-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: .88rem;
+      font-weight: 650;
+    }
+
+    .events {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .event-photo {
+      min-height: 360px;
+      background: url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1500&q=82") center / cover;
+      border: 2px solid var(--ink);
+    }
+
+    .event-list {
+      display: grid;
+      gap: 12px;
+      align-content: center;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 15px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .date {
+      min-height: 68px;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 950;
+      text-align: center;
+    }
+
+    .event h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .event p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    footer {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .footer-inner {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 0;
+    }
+
+    .footer-inner p {
+      margin: 5px 0 0;
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      max-width: min(360px, calc(100% - 40px));
+      padding: 14px 16px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 850;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .24);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .shop-layout,
+      .rooms-layout,
+      .events {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        align-items: start;
+        min-height: auto;
+      }
+
+      .summary {
+        position: static;
+      }
+
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+      }
+
+      .nav-links {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .shell {
+        background-attachment: scroll;
+      }
+
+      .hero {
+        padding-top: 34px;
+      }
+
+      .hero-panel {
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+
+      .panel-top,
+      .feature-game,
+      .game-grid,
+      .room-grid,
+      .event {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .stat:last-child {
+        border-bottom: 0;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .slots {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <nav class="nav" aria-label="主要導覽">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">GC</div>
+          <span>Game Club</span>
+        </div>
+        <div class="nav-links">
+          <a class="login-link" href="login.html">登入</a>
+          <a href="#shop">買遊戲</a>
+          <a href="#rooms">租房間</a>
+          <a href="#events">活動</a>
+          <a href="#contact">聯絡</a>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero" aria-label="Game Club 首頁">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>今天開放 12:00 - 02:00</div>
+        <h1>Game Club</h1>
+        <p class="lead">挑新遊戲、買經典收藏，或預約一間有大螢幕、主機、桌遊和飲品的私人遊戲房。朋友到了就能直接開局。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#rooms">預約遊戲房</a>
+          <a class="btn" href="#shop">逛遊戲商店</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="今日推薦">
+        <div class="panel-top">
+          <div class="stat"><strong>240+</strong><span>現貨遊戲</span></div>
+          <div class="stat"><strong>8</strong><span>主題房間</span></div>
+          <div class="stat"><strong>02:00</strong><span>週末營業</span></div>
+        </div>
+        <div class="feature-game">
+          <img src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=82" alt="遊戲控制器與主機">
+          <div class="feature-info">
+            <div>
+              <div class="tag-row">
+                <span class="tag">本週主打</span>
+                <span class="tag">雙人合作</span>
+              </div>
+              <h2>即買即玩組合</h2>
+              <p>購買任一派對遊戲，加租 2 小時遊戲房享 9 折。</p>
+            </div>
+            <a class="btn primary" href="#shop">查看組合</a>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <main>
+    <section id="shop" aria-label="買遊戲">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2>買遊戲</h2>
+          <p>從派對、策略到沉浸式冒險，店內現貨可直接帶走，也能加入購物清單到櫃台結帳。</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="遊戲分類">
+          <button class="tab active" type="button" data-filter="all">全部</button>
+          <button class="tab" type="button" data-filter="party">派對</button>
+          <button class="tab" type="button" data-filter="strategy">策略</button>
+          <button class="tab" type="button" data-filter="console">主機</button>
+        </div>
+
+        <div class="shop-layout">
+          <div class="game-grid" id="gameGrid"></div>
+          <aside class="summary" aria-label="購物摘要">
+            <h3>購物清單</h3>
+            <div class="cart-items" id="cartItems">
+              <div class="cart-item"><span>尚未加入商品</span><span>$0</span></div>
+            </div>
+            <div class="total"><span>小計</span><span id="cartTotal">$0</span></div>
+            <button class="btn primary wide-btn" type="button" id="checkoutBtn">到櫃台結帳</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="rooms" aria-label="租用遊戲房間">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2>租用遊戲房間</h2>
+          <p>每間房包含螢幕、控制器、多人座位和可切換的遊戲設備。選房型、時段、人數就能送出預約。</p>
+        </div>
+
+        <div class="rooms-layout">
+          <div class="room-grid" id="roomGrid"></div>
+          <form class="booking" id="bookingForm">
+            <h3>預約資料</h3>
+            <div class="field">
+              <label for="roomType">房型</label>
+              <select id="roomType" name="roomType">
+                <option>Arcade Room</option>
+                <option>Console Lounge</option>
+                <option>Board Game Den</option>
+                <option>Streamer Suite</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bookingDate">日期</label>
+              <input id="bookingDate" name="bookingDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="people">人數</label>
+              <select id="people" name="people">
+                <option>2 人</option>
+                <option>3-4 人</option>
+                <option>5-6 人</option>
+                <option>7-10 人</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selectedSlot">時段</label>
+              <input id="selectedSlot" name="selectedSlot" type="text" value="18:00" readonly>
+            </div>
+            <button class="btn primary wide-btn" type="submit">送出預約</button>
+            <p class="booking-note">送出後會保留 20 分鐘，櫃台確認付款方式後完成預約。</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="events" aria-label="近期活動">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2>近期活動</h2>
+          <p>每週都有適合新手和老玩家的局。買遊戲前想試玩，也可以先加入公開桌。</p>
+        </div>
+        <div class="events">
+          <div class="event-photo" role="img" aria-label="朋友在遊戲俱樂部聚會"></div>
+          <div class="event-list">
+            <article class="event">
+              <div class="date">6/07<br>週日</div>
+              <div>
+                <h3>派對遊戲挑戰夜</h3>
+                <p>Switch、節奏、合作闖關，現場自由組隊。</p>
+              </div>
+            </article>
+            <article class="event">
+              <div class="date">6/13<br>週六</div>
+              <div>
+                <h3>策略桌遊教學桌</h3>
+                <p>店員帶跑 30 分鐘快速教學，適合第一次玩。</p>
+              </div>
+            </article>
+            <article class="event">
+              <div class="date">6/20<br>週六</div>
+              <div>
+                <h3>雙人合作通關賽</h3>
+                <p>預約房間即可報名，冠軍獲得店內購物金。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="footer-inner">
+      <div>
+        <strong>Game Club</strong>
+        <p>台北市玩家路 88 號 2F · 02-1234-5678</p>
+      </div>
+      <a class="btn" href="#rooms">預約今晚時段</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const games = [
+      {
+        title: "Party Panic Deluxe",
+        category: "party",
+        platform: "Switch / PS5",
+        players: "2-8 人",
+        price: 1280,
+        image: "https://images.unsplash.com/photo-1612404730960-5c71577fca11?auto=format&fit=crop&w=900&q=82"
+      },
+      {
+        title: "Kingdom Grid",
+        category: "strategy",
+        platform: "桌遊",
+        players: "2-4 人",
+        price: 1680,
+        image: "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=900&q=82"
+      },
+      {
+        title: "Neon Kart Rush",
+        category: "console",
+        platform: "Switch",
+        players: "1-4 人",
+        price: 1490,
+        image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=82"
+      },
+      {
+        title: "Mystery Mansion",
+        category: "party",
+        platform: "桌遊",
+        players: "3-6 人",
+        price: 980,
+        image: "https://images.unsplash.com/photo-1606503153255-59d8b8b82176?auto=format&fit=crop&w=900&q=82"
+      },
+      {
+        title: "Galaxy Tactics",
+        category: "strategy",
+        platform: "PC / PS5",
+        players: "1-2 人",
+        price: 1790,
+        image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=82"
+      },
+      {
+        title: "Street Duel 6",
+        category: "console",
+        platform: "PS5",
+        players: "1-2 人",
+        price: 1890,
+        image: "https://images.unsplash.com/photo-1586182987320-4f376d39d787?auto=format&fit=crop&w=900&q=82"
+      }
+    ];
+
+    const rooms = [
+      {
+        name: "Arcade Room",
+        detail: "復古機台牆、雙人大搖桿、最多 6 人",
+        price: "每小時 $650",
+        image: "https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=1000&q=82",
+        slots: ["14:00", "16:00", "18:00", "20:00", "22:00", "00:00"]
+      },
+      {
+        name: "Console Lounge",
+        detail: "85 吋螢幕、PS5 / Switch、最多 8 人",
+        price: "每小時 $780",
+        image: "https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=1000&q=82",
+        slots: ["13:00", "15:00", "17:00", "19:00", "21:00", "23:00"]
+      },
+      {
+        name: "Board Game Den",
+        detail: "大桌面、教學燈、策略桌遊庫",
+        price: "每小時 $520",
+        image: "https://images.unsplash.com/photo-1611371805429-8b5c1b2c34ba?auto=format&fit=crop&w=1000&q=82",
+        slots: ["12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
+      },
+      {
+        name: "Streamer Suite",
+        detail: "雙螢幕、收音設備、直播燈光",
+        price: "每小時 $920",
+        image: "https://images.unsplash.com/photo-1542751110-97427bbecf20?auto=format&fit=crop&w=1000&q=82",
+        slots: ["15:00", "17:00", "19:00", "21:00", "23:00", "01:00"]
+      }
+    ];
+
+    const cart = [];
+    const gameGrid = document.querySelector("#gameGrid");
+    const roomGrid = document.querySelector("#roomGrid");
+    const cartItems = document.querySelector("#cartItems");
+    const cartTotal = document.querySelector("#cartTotal");
+    const roomType = document.querySelector("#roomType");
+    const selectedSlot = document.querySelector("#selectedSlot");
+    const bookingDate = document.querySelector("#bookingDate");
+    const toast = document.querySelector("#toast");
+
+    bookingDate.valueAsDate = new Date();
+
+    function money(value) {
+      return "$" + value.toLocaleString("zh-TW");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function renderGames(filter = "all") {
+      gameGrid.innerHTML = "";
+      games
+        .filter((game) => filter === "all" || game.category === filter)
+        .forEach((game) => {
+          const card = document.createElement("article");
+          card.className = "game-card";
+          card.innerHTML = `
+            <img src="${game.image}" alt="${game.title}">
+            <div class="game-body">
+              <h3>${game.title}</h3>
+              <div class="meta"><span>${game.platform}</span><span>${game.players}</span></div>
+              <div class="price-row">
+                <span class="price">${money(game.price)}</span>
+                <button class="icon-btn" type="button" aria-label="加入 ${game.title}">+</button>
+              </div>
+            </div>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            cart.push(game);
+            renderCart();
+            showToast(`${game.title} 已加入購物清單`);
+          });
+          gameGrid.appendChild(card);
+        });
+    }
+
+    function renderCart() {
+      cartItems.innerHTML = "";
+      if (!cart.length) {
+        cartItems.innerHTML = `<div class="cart-item"><span>尚未加入商品</span><span>$0</span></div>`;
+      } else {
+        cart.forEach((game, index) => {
+          const item = document.createElement("button");
+          item.className = "cart-item";
+          item.type = "button";
+          item.style.background = "transparent";
+          item.style.borderLeft = "0";
+          item.style.borderTop = "0";
+          item.style.borderRight = "0";
+          item.style.cursor = "pointer";
+          item.innerHTML = `<span>${game.title}</span><span>${money(game.price)}</span>`;
+          item.addEventListener("click", () => {
+            cart.splice(index, 1);
+            renderCart();
+          });
+          cartItems.appendChild(item);
+        });
+      }
+      cartTotal.textContent = money(cart.reduce((sum, game) => sum + game.price, 0));
+    }
+
+    function renderRooms() {
+      roomGrid.innerHTML = "";
+      rooms.forEach((room) => {
+        const card = document.createElement("article");
+        card.className = "room-card";
+        card.innerHTML = `
+          <img src="${room.image}" alt="${room.name}">
+          <div class="room-body">
+            <h3>${room.name}</h3>
+            <div class="meta"><span>${room.detail}</span><span>${room.price}</span></div>
+            <div class="slots"></div>
+          </div>
+        `;
+
+        const slots = card.querySelector(".slots");
+        room.slots.forEach((time) => {
+          const slot = document.createElement("button");
+          slot.className = "slot";
+          slot.type = "button";
+          slot.textContent = time;
+          if (time === selectedSlot.value && room.name === roomType.value) {
+            slot.classList.add("selected");
+          }
+          slot.addEventListener("click", () => {
+            roomType.value = room.name;
+            selectedSlot.value = time;
+            document.querySelectorAll(".slot").forEach((item) => item.classList.remove("selected"));
+            slot.classList.add("selected");
+            showToast(`${room.name} ${time} 已選取`);
+          });
+          slots.appendChild(slot);
+        });
+
+        roomGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        renderGames(tab.dataset.filter);
+      });
+    });
+
+    document.querySelector("#checkoutBtn").addEventListener("click", () => {
+      showToast(cart.length ? "購物清單已準備好，請到櫃台結帳" : "先加入一款遊戲再結帳");
+    });
+
+    document.querySelector("#bookingForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      showToast(`${roomType.value} ${selectedSlot.value} 預約已送出`);
+    });
+
+    renderGames();
+    renderRooms();
+    renderCart();
+  </script>
+</body>
+</html>
